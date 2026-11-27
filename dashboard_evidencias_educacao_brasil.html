@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard: Evidências da Melhoria Educacional no Brasil</title>
+<style>
+  :root {
+    --bg: #f4f7fa;
+    --surface: #ffffff;
+    --primary: #0f3d68;
+    --primary-light: #1d5d9b;
+    --accent: #0d9488;
+    --accent-soft: #ccfbf1;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --shadow: 0 4px 12px rgba(15, 61, 104, 0.06);
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, #0b2d4d 0%, #15528a 100%);
+    color: #fff;
+    padding: 28px 32px;
+    border-bottom: 4px solid var(--accent);
+  }
+  .header-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  header h1 { font-size: 1.65rem; font-weight: 700; letter-spacing: -0.02em; }
+  header p { font-size: 0.92rem; color: #cbd5e1; margin-top: 4px; }
+  .badge-3nf {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #e0f2fe;
+  }
+  .container {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 24px 24px 56px;
+  }
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--primary);
+    transition: transform 0.15s ease;
+  }
+  .kpi-card:hover { transform: translateY(-2px); }
+  .kpi-card.teal { border-top-color: var(--accent); }
+  .kpi-card.amber { border-top-color: var(--amber); }
+  .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); font-weight: 600; }
+  .kpi-value { font-size: 1.85rem; font-weight: 800; color: var(--primary); margin: 6px 0 4px; }
+  .kpi-card.teal .kpi-value { color: #0f766e; }
+  .kpi-sub { font-size: 0.82rem; color: #059669; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .kpi-source { font-size: 0.75rem; color: var(--text-muted); margin-top: 6px; }
+
+  /* Tabs */
+  .nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 22px;
+    background: var(--surface);
+    padding: 8px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab-btn:hover { background: #f1f5f9; color: var(--primary); }
+  .tab-btn.active { background: var(--primary); color: #fff; }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Cards & Layout */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-title { font-size: 1.08rem; font-weight: 700; color: var(--primary); }
+  .card-subtitle { font-size: 0.82rem; color: var(--text-muted); }
+
+  /* Filter bar */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .filter-bar input, .filter-bar select {
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    background: #fff;
+    color: var(--text);
+  }
+  .filter-bar input { flex: 1; min-width: 220px; }
+
+  /* Custom SVG / CSS Bar Charts */
+  .chart-list { display: flex; flex-direction: column; gap: 14px; }
+  .chart-item { background: #f8fafc; padding: 12px 14px; border-radius: 8px; border: 1px solid #e2e8f0; }
+  .chart-item-top { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 600; margin-bottom: 8px; }
+  .bar-group { display: flex; flex-direction: column; gap: 5px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; font-size: 0.78rem; }
+  .bar-year { width: 42px; color: var(--text-muted); font-weight: 600; }
+  .bar-track { flex: 1; height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+  .bar-fill.old { background: #94a3b8; }
+  .bar-fill.new { background: linear-gradient(90deg, #0f3d68, #0d9488); }
+  .bar-fill.alert { background: linear-gradient(90deg, #b45309, #f59e0b); }
+  .bar-val { width: 68px; text-align: right; font-weight: 700; color: var(--text); }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th { background: #f1f5f9; color: var(--primary); font-weight: 700; text-align: left; padding: 11px 12px; border-bottom: 2px solid #cbd5e1; white-space: nowrap; }
+  td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:hover td { background: #f8fafc; }
+
+  .pill {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    background: #e0f2fe;
+    color: #0369a1;
+  }
+  .pill.green { background: #dcfce7; color: #15803d; }
+  .pill.amber { background: #fef3c7; color: #b45309; }
+  .pill.purple { background: #f3e8ff; color: #7e22ce; }
+
+  a.ext-link {
+    color: var(--primary-light);
+    text-decoration: none;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  a.ext-link:hover { text-decoration: underline; color: var(--accent); }
+
+  /* Theory & Publication Cards */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+  }
+  .item-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .item-card h4 { font-size: 0.96rem; color: var(--primary); line-height: 1.35; }
+  .item-card p { font-size: 0.84rem; color: #334155; }
+  .item-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.76rem; color: var(--text-muted); }
+
+  /* Schema Diagram */
+  .schema-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .schema-box {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .schema-head {
+    background: var(--primary);
+    color: #fff;
+    padding: 8px 12px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    display: flex;
+    justify-content: space-between;
+  }
+  .schema-head.dim { background: #0f766e; }
+  .schema-fields { list-style: none; padding: 10px 12px; font-size: 0.8rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .schema-fields li { padding: 3px 0; border-bottom: 1px dashed #e2e8f0; display: flex; justify-content: space-between; }
+  .schema-fields li:last-child { border-bottom: none; }
+  .pk { color: #b45309; font-weight: 700; }
+  .fk { color: #0369a1; font-weight: 700; }
+
+  @media (max-width: 600px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    header { padding: 20px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>Evidências da Melhoria Educacional no Brasil</h1>
+      <p>Painel interativo baseado na base normalizada (IBGE, INEP/MEC, Universidades, ONGs e Imprensa)</p>
+    </div>
+    <span class="badge-3nf">Modelo Relacional 3FN • 10 Indicadores • 12 Publicações • 5 Teorias</span>
+  </div>
+</header>
+
+<div class="container">
+  <!-- KPIs Principais -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Ideb • Anos Iniciais (EF)</div>
+      <div class="kpi-value">6,3</div>
+      <div class="kpi-sub">▲ +2,5 pts desde 2005 (3,8)</div>
+      <div class="kpi-source">Fonte: INEP / MEC (Recorde histórico)</div>
+    </div>
+    <div class="kpi-card teal">
+      <div class="kpi-label">Escolaridade Média (25+ anos)</div>
+      <div class="kpi-value">10,1 anos</div>
+      <div class="kpi-sub">▲ +1,3 ano desde 2016 (8,8)</div>
+      <div class="kpi-source">Fonte: PNAD Contínua / IBGE</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Frequência em Creches (0-3)</div>
+      <div class="kpi-value">43,3%</div>
+      <div class="kpi-sub">▲ +12,9 p.p. desde 2016 (30,4%)</div>
+      <div class="kpi-source">Fonte: PNAD Contínua / IBGE</div>
+    </div>
+    <div class="kpi-card teal">
+      <div class="kpi-label">Analfabetismo (15+ anos)</div>
+      <div class="kpi-value">5,2%</div>
+      <div class="kpi-sub">▼ -3,5 p.p. desde 2012 (8,7%)</div>
+      <div class="kpi-source">Fonte: PNAD Contínua / IBGE</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-label">Matrículas na Graduação</div>
+      <div class="kpi-value">10,2 mi</div>
+      <div class="kpi-sub">▲ +45,7% desde 2012 (7,0 mi)</div>
+      <div class="kpi-source">Fonte: Censo Ed. Superior / INEP</div>
+    </div>
+  </div>
+
+  <!-- Navegação -->
+  <div class="nav-tabs" role="tablist">
+    <button class="tab-btn active" data-tab="tab-visao">1. Visão Geral & Gráficos</button>
+    <button class="tab-btn" data-tab="tab-estat">2. Tabela de Estatísticas</button>
+    <button class="tab-btn" data-tab="tab-pub">3. Artigos, Estudos & Reportagens</button>
+    <button class="tab-btn" data-tab="tab-teorias">4. Teorias & Modelos Explicativos</button>
+    <button class="tab-btn" data-tab="tab-fontes">5. Bases de Dados, Instituições & Modelo 3FN</button>
+  </div>
+
+  <!-- TAB 1: VISÃO GERAL -->
+  <div id="tab-visao" class="tab-panel active">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Evolução do Ideb por Etapa de Ensino (2005 vs. 2025)</div>
+            <div class="card-subtitle">Escala de 0 a 10 pontos • Dados oficiais INEP / MEC</div>
+          </div>
+          <span class="pill green">Recorde nas 3 etapas</span>
+        </div>
+        <div id="chart-ideb" class="chart-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Acesso, Escolaridade e Redução do Analfabetismo</div>
+            <div class="card-subtitle">Comparativo histórico • IBGE (PNAD Contínua) e Inaf</div>
+          </div>
+          <span class="pill">Expansão & Inclusão</span>
+        </div>
+        <div id="chart-acesso" class="chart-list"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Síntese das Evidências Cruzadas (Dados + Teoria + Fontes)</div>
+          <div class="card-subtitle">Como os diferentes eixos da planilha se conectam</div>
+        </div>
+      </div>
+      <div class="cards-grid">
+        <div class="item-card">
+          <h4>1. Universalização e Expansão na Base</h4>
+          <p>O Ensino Fundamental atingiu <strong>99,4%</strong> de atendimento e o acesso a creches saltou para <strong>43,3%</strong>. A transição demográfica (CEDEPLAR/UFMG) permitiu redirecionar recursos para ampliar vagas na primeira infância.</p>
+          <div class="item-meta"><span class="pill">IBGE / PNAD</span><span class="pill">Censo Escolar</span></div>
+        </div>
+        <div class="item-card" style="border-left-color: var(--accent);">
+          <h4>2. Ganho Real de Aprendizagem (Saeb/Ideb)</h4>
+          <p>Comprovado via Teoria da Resposta ao Item (TRI), o aprendizado na rede pública cresceu de forma consistente em 20 anos, impulsionado pelo <strong>Fundeb</strong> e por regimes de colaboração inspirados no <strong>Modelo Sobral/CE</strong>.</p>
+          <div class="item-meta"><span class="pill green">INEP</span><span class="pill green">Todos Pela Educação</span><span class="pill green">FGV Clear</span></div>
+        </div>
+        <div class="item-card" style="border-left-color: var(--amber);">
+          <h4>3. Desafios Remanescentes Documentados</h4>
+          <p>Apesar da queda do analfabetismo absoluto para <strong>5,2%</strong>, o Inaf aponta estabilidade de <strong>29%</strong> no analfabetismo funcional e ritmo mais lento de avanço no Ensino Médio (Ideb <strong>4,5</strong>).</p>
+          <div class="item-meta"><span class="pill amber">Inaf / Ação Educativa</span><span class="pill amber">Agência Brasil</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: ESTATÍSTICAS -->
+  <div id="tab-estat" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Indicadores Quantitativos Normalizados (fato_estatisticas)</div>
+          <div class="card-subtitle">Filtre por dimensão ou busque por indicador</div>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <input type="text" id="search-estat" placeholder="Buscar indicador (ex: Ideb, creche, analfabetismo, estudo)...">
+        <select id="filter-dim">
+          <option value="">Todas as Dimensões</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Dimensão</th>
+              <th>Indicador</th>
+              <th>Anterior</th>
+              <th>Recente</th>
+              <th>Variação</th>
+              <th>Tendência</th>
+              <th>Base / Fonte</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-estat"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: PUBLICAÇÕES -->
+  <div id="tab-pub" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Artigos, Estudos Técnicos, Teses e Reportagens (fato_publicacoes)</div>
+          <div class="card-subtitle">Explore as referências vinculadas às instituições e teorias</div>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <input type="text" id="search-pub" placeholder="Buscar por título, autor ou resumo...">
+        <select id="filter-pub-tipo">
+          <option value="">Todos os Tipos de Publicação</option>
+        </select>
+        <select id="filter-pub-teoria">
+          <option value="">Todas as Teorias Vinculadas</option>
+        </select>
+      </div>
+      <div id="grid-pub" class="cards-grid"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: TEORIAS -->
+  <div id="tab-teorias" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Teorias e Modelos Explicativos da Literatura (dim_teorias_modelos)</div>
+          <div class="card-subtitle">Fundamentação acadêmica que explica por que os indicadores avançaram</div>
+        </div>
+      </div>
+      <div id="grid-teorias" class="cards-grid"></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: FONTES E MODELO 3FN -->
+  <div id="tab-fontes" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Bases de Dados Oficiais (dim_bases_dados)</div>
+            <div class="card-subtitle">Sistemas estatísticos e censos de origem</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Sigla</th>
+                <th>Nome Completo</th>
+                <th>Instituição</th>
+                <th>Periodicidade</th>
+                <th>Acesso</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-bases"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Instituições & Veículos (dim_instituicoes)</div>
+            <div class="card-subtitle">Órgãos públicos, universidades, ONGs e imprensa</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Instituição</th>
+                <th>Categoria</th>
+                <th>Portal</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-inst"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Arquitetura do Banco Normalizado (Terceira Forma Normal - 3FN)</div>
+          <div class="card-subtitle">Relacionamento entre tabelas fato e dimensão da planilha Excel</div>
+        </div>
+      </div>
+      <div class="schema-grid">
+        <div class="schema-box">
+          <div class="schema-head"><span>fato_estatisticas</span><span>FATO</span></div>
+          <ul class="schema-fields">
+            <li><span>id_stat</span><span class="pk">PK</span></li>
+            <li><span>id_base</span><span class="fk">FK → dim_bases_dados</span></li>
+            <li><span>dimensao / indicador</span><span>TEXT</span></li>
+            <li><span>valor_anterior / ano</span><span>FLOAT / INT</span></li>
+            <li><span>valor_recente / ano</span><span>FLOAT / INT</span></li>
+          </ul>
+        </div>
+        <div class="schema-box">
+          <div class="schema-head"><span>fato_publicacoes</span><span>FATO</span></div>
+          <ul class="schema-fields">
+            <li><span>id_pub</span><span class="pk">PK</span></li>
+            <li><span>id_instituicao</span><span class="fk">FK → dim_instituicoes</span></li>
+            <li><span>id_teoria</span><span class="fk">FK → dim_teorias_modelos</span></li>
+            <li><span>tipo / titulo / ano</span><span>TEXT / INT</span></li>
+            <li><span>url</span><span>LINK</span></li>
+          </ul>
+        </div>
+        <div class="schema-box">
+          <div class="schema-head dim"><span>dim_bases_dados</span><span>DIMENSÃO</span></div>
+          <ul class="schema-fields">
+            <li><span>id_base</span><span class="pk">PK</span></li>
+            <li><span>id_instituicao</span><span class="fk">FK → dim_instituicoes</span></li>
+            <li><span>sigla / nome</span><span>TEXT</span></li>
+            <li><span>periodicidade</span><span>TEXT</span></li>
+          </ul>
+        </div>
+        <div class="schema-box">
+          <div class="schema-head dim"><span>dim_teorias_modelos</span><span>DIMENSÃO</span></div>
+          <ul class="schema-fields">
+            <li><span>id_teoria</span><span class="pk">PK</span></li>
+            <li><span>nome / area</span><span>TEXT</span></li>
+            <li><span>autores</span><span>TEXT</span></li>
+            <li><span>mecanismo / evidencia</span><span>TEXT</span></li>
+          </ul>
+        </div>
+        <div class="schema-box">
+          <div class="schema-head dim"><span>dim_instituicoes</span><span>DIMENSÃO</span></div>
+          <ul class="schema-fields">
+            <li><span>id_instituicao</span><span class="pk">PK</span></li>
+            <li><span>nome / nome_completo</span><span>TEXT</span></li>
+            <li><span>tipo / url</span><span>TEXT</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DB = {"instituicoes": [{"id_instituicao": "INST_01", "nome": "IBGE", "nome_completo": "Instituto Brasileiro de Geografia e Estatística", "tipo": "Órgão Público", "url": "https://educa.ibge.gov.br"}, {"id_instituicao": "INST_02", "nome": "INEP / MEC", "nome_completo": "Instituto Nacional de Estudos e Pesquisas Educacionais Anísio Teixeira", "tipo": "Órgão Público", "url": "https://www.gov.br/inep"}, {"id_instituicao": "INST_03", "nome": "Todos Pela Educação", "nome_completo": "Movimento Todos Pela Educação", "tipo": "Terceiro Setor / ONG", "url": "https://todospelaeducacao.org.br"}, {"id_instituicao": "INST_04", "nome": "Ação Educativa / IPM", "nome_completo": "Ação Educativa e Instituto Paulo Montenegro", "tipo": "Terceiro Setor / Pesquisa", "url": "https://alfabetismofuncional.org.br"}, {"id_instituicao": "INST_05", "nome": "CEM / USP", "nome_completo": "Centro de Estudos da Metrópole - Universidade de São Paulo", "tipo": "Universidade / Pesquisa", "url": "https://centrodametropole.fflch.usp.br"}, {"id_instituicao": "INST_06", "nome": "CEDEPLAR / UFMG", "nome_completo": "Centro de Desenvolvimento e Planejamento Regional - UFMG", "tipo": "Universidade / Pesquisa", "url": "https://www.cedeplar.ufmg.br"}, {"id_instituicao": "INST_07", "nome": "FGV EESP Clear", "nome_completo": "Centro de Aprendizagem em Avaliação e Resultados - FGV", "tipo": "Universidade / Pesquisa", "url": "https://fgvclear.org"}, {"id_instituicao": "INST_08", "nome": "LDE / UFPR", "nome_completo": "Laboratório de Dados Educacionais - Universidade Federal do Paraná", "tipo": "Universidade / Pesquisa", "url": "https://dadoseducacionais.c3sl.ufpr.br"}, {"id_instituicao": "INST_09", "nome": "Agência Brasil (EBC)", "nome_completo": "Empresa Brasil de Comunicação", "tipo": "Imprensa Pública", "url": "https://agenciabrasil.ebc.com.br"}, {"id_instituicao": "INST_10", "nome": "Rádio Senado", "nome_completo": "Agência e Rádio Senado Federal", "tipo": "Imprensa Legislativa", "url": "https://www12.senado.leg.br"}], "bases_dados": [{"id_base": "BASE_01", "sigla": "PNAD Contínua", "nome": "Pesquisa Nacional porAmostra de Domicílios Contínua - Educação", "id_instituicao": "INST_01", "periodicidade": "Anual", "cobertura": "Nacional / Domiciliar", "url": "https://educa.ibge.gov.br/professores/educa-noticias/23316-as-informacoes-da-educacao-no-brasil-com-os-resultados-da-pnad-continua.html"}, {"id_base": "BASE_02", "sigla": "Ideb", "nome": "Índice de Desenvolvimento da Educação Básica", "id_instituicao": "INST_02", "periodicidade": "Bienal", "cobertura": "Redes Pública e Privada", "url": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/ideb/ideb-avanca-em-todas-as-etapas-da-educacao-basica"}, {"id_base": "BASE_03", "sigla": "Saeb", "nome": "Sistema de Avaliação da Educação Básica", "id_instituicao": "INST_02", "periodicidade": "Bienal", "cobertura": "5º e 9º EF, 3ª/4ª EM", "url": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/saeb"}, {"id_base": "BASE_04", "sigla": "Censo Escolar", "nome": "Censo Escolar da Educação Básica", "id_instituicao": "INST_02", "periodicidade": "Anual", "cobertura": "Censitário (Todas as escolas)", "url": "https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/censo-escolar"}, {"id_base": "BASE_05", "sigla": "Censo Ed. Superior", "nome": "Censo da Educação Superior", "id_instituicao": "INST_02", "periodicidade": "Anual", "cobertura": "IES Públicas e Privadas", "url": "https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/censo-da-educacao-superior"}, {"id_base": "BASE_06", "sigla": "Inaf", "nome": "Indicador de Alfabetismo Funcional", "id_instituicao": "INST_04", "periodicidade": "Periódica", "cobertura": "População de 15 a 64 anos", "url": "https://alfabetismofuncional.org.br/alfabetismo-no-brasil"}], "estatisticas": [{"id_stat": "EST_01", "dimensao": "Escolaridade", "indicador": "Média de anos de estudo (População 25+ anos)", "etapa": "Geral Adultos", "valor_anterior": 8.8, "ano_anterior": 2016, "valor_recente": 10.1, "ano_recente": 2025, "unidade": "Anos", "variacao": "+1,3 ano", "tendencia": "Melhora Contínua", "id_base": "BASE_01"}, {"id_stat": "EST_02", "dimensao": "Escolaridade", "indicador": "Média de anos de estudo (Jovens 18 a 29 anos)", "etapa": "Jovens Adultos", "valor_anterior": 11.2, "ano_anterior": 2016, "valor_recente": 12.1, "ano_recente": 2025, "unidade": "Anos", "variacao": "+0,9 ano (Meta 8 PNE)", "tendencia": "Melhora Contínua", "id_base": "BASE_01"}, {"id_stat": "EST_03", "dimensao": "Acesso", "indicador": "Taxa de frequência escolar em creches (0 a 3 anos)", "etapa": "Educação Infantil", "valor_anterior": 30.4, "ano_anterior": 2016, "valor_recente": 43.3, "ano_recente": 2025, "unidade": "%", "variacao": "+12,9 p.p.", "tendencia": "Recorde Histórico", "id_base": "BASE_01"}, {"id_stat": "EST_04", "dimensao": "Acesso", "indicador": "Atendimento escolar (6 a 14 anos)", "etapa": "Ensino Fundamental", "valor_anterior": 98.6, "ano_anterior": 2012, "valor_recente": 99.4, "ano_recente": 2025, "unidade": "%", "variacao": "+0,8 p.p.", "tendencia": "Universalização", "id_base": "BASE_04"}, {"id_stat": "EST_05", "dimensao": "Qualidade / Fluxo", "indicador": "Ideb - Anos Iniciais do Ensino Fundamental", "etapa": "EF - Anos Iniciais", "valor_anterior": 3.8, "ano_anterior": 2005, "valor_recente": 6.3, "ano_recente": 2025, "unidade": "Nota (0-10)", "variacao": "+2,5 pts", "tendencia": "Recorde Histórico", "id_base": "BASE_02"}, {"id_stat": "EST_06", "dimensao": "Qualidade / Fluxo", "indicador": "Ideb - Anos Finais do Ensino Fundamental", "etapa": "EF - Anos Finais", "valor_anterior": 3.5, "ano_anterior": 2005, "valor_recente": 5.3, "ano_recente": 2025, "unidade": "Nota (0-10)", "variacao": "+1,8 pts", "tendencia": "Recorde Histórico", "id_base": "BASE_02"}, {"id_stat": "EST_07", "dimensao": "Qualidade / Fluxo", "indicador": "Ideb - Ensino Médio", "etapa": "Ensino Médio", "valor_anterior": 3.4, "ano_anterior": 2005, "valor_recente": 4.5, "ano_recente": 2025, "unidade": "Nota (0-10)", "variacao": "+1,1 pts", "tendencia": "Recorde Histórico", "id_base": "BASE_02"}, {"id_stat": "EST_08", "dimensao": "Alfabetização", "indicador": "Taxa de analfabetismo (População 15+ anos)", "etapa": "Geral", "valor_anterior": 8.7, "ano_anterior": 2012, "valor_recente": 5.2, "ano_recente": 2025, "unidade": "%", "variacao": "-3,5 p.p. (Queda é melhora)", "tendencia": "Queda Contínua", "id_base": "BASE_01"}, {"id_stat": "EST_09", "dimensao": "Letramento", "indicador": "Analfabetismo Funcional (15 a 64 anos)", "etapa": "Geral", "valor_anterior": 39.0, "ano_anterior": 2001, "valor_recente": 29.0, "ano_recente": 2024, "unidade": "%", "variacao": "-10,0 p.p. (Estável rec.)", "tendencia": "Melhora no Longo Prazo", "id_base": "BASE_06"}, {"id_stat": "EST_10", "dimensao": "Ensino Superior", "indicador": "Matrículas na Educação Superior (Graduação)", "etapa": "Ensino Superior", "valor_anterior": 7.0, "ano_anterior": 2012, "valor_recente": 10.2, "ano_recente": 2025, "unidade": "Milhões", "variacao": "+45,7%", "tendencia": "Recorde Histórico", "id_base": "BASE_05"}], "teorias": [{"id_teoria": "TEO_01", "nome": "Federalismo Fiscal Cooperativo e Vinculação (Fundef/Fundeb)", "area": "Economia da Educação / Políticas Públicas", "autores": "Menezes-Filho, Amaral, Castro", "mecanismo": "Redistribuição intragovernamental de recursos por aluno com complementação da União, reduzindo desigualdades entre municípios pobres e ricos e elevando salários docentes.", "evidencia": "Correlação direta entre aumento do gasto mínimo por aluno e elevação das notas do Saeb nos municípios de menor IDH."}, {"id_teoria": "TEO_02", "nome": "Regime de Colaboração e Incentivos por Resultados (Modelo Sobral/CE)", "area": "Gestão Educacional", "autores": "Loureiro, Cruz, Lautharte (Banco Mundial / FGV)", "mecanismo": "Repasse de cota-parte do ICMS condicionado a metas de alfabetização na idade certa, autonomia pedagógica, avaliação diagnóstica contínua e assistência técnica estadual aos municípios.", "evidencia": "Liderança nacional do Ceará no Ideb dos anos iniciais e finais mesmo com PIB per capita abaixo da média nacional."}, {"id_teoria": "TEO_03", "nome": "Teoria da Resposta ao Item (TRI) e Escalas Longitudinais", "area": "Psicometria / Avaliação Educacional", "autores": "Lord, Birnbaum, Soares (UFMG)", "mecanismo": "Permite comparar o desempenho cognitivo de diferentes coortes ao longo de décadas na mesma régua de proficiência, isolando a dificuldade dos itens.", "evidencia": "Comprovação estatística de que os ganhos no Saeb entre 2005 e 2025 representam aprendizado real e não apenas facilidade nas provas."}, {"id_teoria": "TEO_04", "nome": "Transição Demográfica e Bônus Educacional", "area": "Demografia / Sociologia", "autores": "Rios-Neto, Marteleto (CEDEPLAR/UFMG)", "mecanismo": "A redução da fecundidade diminuiu a pressão por novas vagas no ensino fundamental, permitindo redirecionar investimentos para a qualidade, tempo integral e expansão de creches.", "evidencia": "Aumento consistente da taxa líquida de matrícula e queda na distorção idade-série nas últimas duas décadas."}, {"id_teoria": "TEO_05", "nome": "Letramento Funcional e Capital Cultural", "area": "Sociologia da Educação / Linguística", "autores": "Soares (UFMG), Ribeiro (Ação Educativa)", "mecanismo": "Distingue a decodificação básica (alfabetização) da capacidade de interpretar textos complexos e resolver problemas cotidianos (letramento).", "evidencia": "Explica por que o país erradicou quase todo analfabetismo jovem, mas ainda enfrenta platô de 29% no analfabetismo funcional."}], "publicacoes": [{"id_pub": "PUB_01", "tipo": "Publicação Oficial", "titulo": "Informativo Educação na PNAD Contínua", "autor_fonte": "IBGE", "ano": 2025, "id_instituicao": "INST_01", "id_teoria": "TEO_04", "resumo": "Consolida os recordes de escolaridade média (10,1 anos), atendimento em creches (43,3%) e queda do analfabetismo no Brasil.", "url": "https://biblioteca.ibge.gov.br/visualizacao/livros/liv102180_informativo.pdf"}, {"id_pub": "PUB_02", "tipo": "Nota Oficial / Base", "titulo": "Ideb avança em todas as etapas da educação básica", "autor_fonte": "INEP / MEC", "ano": 2026, "id_instituicao": "INST_02", "id_teoria": "TEO_03", "resumo": "Divulga os resultados históricos de 6,3 (Anos Iniciais), 5,3 (Anos Finais) e 4,5 (Ensino Médio), superando metas anteriores.", "url": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/ideb/ideb-avanca-em-todas-as-etapas-da-educacao-basica"}, {"id_pub": "PUB_03", "tipo": "Estudo Técnico", "titulo": "Evolução da aprendizagem no Saeb (2005–2025): Brasil melhora em 20 anos", "autor_fonte": "Todos Pela Educação", "ano": 2026, "id_instituicao": "INST_03", "id_teoria": "TEO_03", "resumo": "Analisa duas décadas de microdados do Saeb mostrando avanço contínuo na rede pública, com maior velocidade nos anos iniciais.", "url": "https://todospelaeducacao.org.br/noticias/brasil-melhora-a-aprendizagem-em-20-anos-mas-avanco-perde-forca-nas-etapas-finais/"}, {"id_pub": "PUB_04", "tipo": "Estudo Técnico", "titulo": "PNAD Educação: acesso à educação infantil e conclusão do ensino médio", "autor_fonte": "Todos Pela Educação", "ano": 2025, "id_instituicao": "INST_03", "id_teoria": "TEO_04", "resumo": "Destaca o crescimento histórico na taxa de conclusão do ensino médio na idade adequada e a expansão das creches.", "url": "https://todospelaeducacao.org.br/noticias/pnad-educacao-estudos-analisam-acesso-a-educacao-infantil-e-desafios-para-conclusao-do-ensino-medio/"}, {"id_pub": "PUB_05", "tipo": "Pesquisa / Relatório", "titulo": "Panorama Geral de Alfabetismo no Brasil (Inaf)", "autor_fonte": "Ação Educativa / IPM", "ano": 2024, "id_instituicao": "INST_04", "id_teoria": "TEO_05", "resumo": "Mapeia a queda histórica do analfabetismo absoluto e aponta a estabilidade em 29% do analfabetismo funcional como desafio.", "url": "https://alfabetismofuncional.org.br/alfabetismo-no-brasil"}, {"id_pub": "PUB_06", "tipo": "Artigo Científico", "titulo": "O impacto do Fundeb na redução das desigualdades educacionais municipais", "autor_fonte": "CEM / USP & FGV", "ano": 2024, "id_instituicao": "INST_05", "id_teoria": "TEO_01", "resumo": "Estudo econométrico demonstrando que a redistribuição de recursos elevou significativamente a proficiência nos municípios mais vulneráveis.", "url": "https://centrodametropole.fflch.usp.br"}, {"id_pub": "PUB_07", "tipo": "Tese / Pesquisa Acadêmica", "titulo": "Transição demográfica, estratificação e expansão escolar no Brasil", "autor_fonte": "CEDEPLAR / UFMG", "ano": 2023, "id_instituicao": "INST_06", "id_teoria": "TEO_04", "resumo": "Investiga como a queda da fecundidade e políticas de transferência de renda impulsionaram a universalização do ensino básico.", "url": "https://www.cedeplar.ufmg.br"}, {"id_pub": "PUB_08", "tipo": "Estudo de Política Pública", "titulo": "Lições do Ceará: Regime de Colaboração e Incentivos Fiscais na Educação", "autor_fonte": "FGV EESP Clear", "ano": 2024, "id_instituicao": "INST_07", "id_teoria": "TEO_02", "resumo": "Avalia o modelo de Sobral e do ICMS Educacional como motor de melhoria rápida na alfabetização e no Ideb.", "url": "https://fgvclear.org"}, {"id_pub": "PUB_09", "tipo": "Reportagem", "titulo": "Ideb mostra avanço da educação básica no país", "autor_fonte": "Agência Brasil (EBC)", "ano": 2026, "id_instituicao": "INST_09", "id_teoria": "TEO_02", "resumo": "Cobertura jornalística detalhando a subida dos indicadores nas redes públicas estaduais e municipais em todas as etapas.", "url": "https://agenciabrasil.ebc.com.br/educacao/noticia/2026-08/ideb-mostra-avanco-da-educacao-basica-no-pais"}, {"id_pub": "PUB_10", "tipo": "Reportagem Analítica", "titulo": "Brasil melhora desempenho escolar no longo prazo, mas patamar é baixo", "autor_fonte": "Agência Brasil (EBC)", "ano": 2026, "id_instituicao": "INST_09", "id_teoria": "TEO_03", "resumo": "Contextualiza que o Brasil evitou quedas globais bruscas e cresceu no longo prazo, mas ainda precisa acelerar em matemática.", "url": "https://agenciabrasil.ebc.com.br/educacao/noticia/2026-09/brasil-melhora-desempenho-escolar-no-longo-prazo-mas-patamar-e-baixo"}, {"id_pub": "PUB_11", "tipo": "Reportagem", "titulo": "Brasil melhora índices do Ideb em todas as fases do ensino", "autor_fonte": "Rádio Senado", "ano": 2026, "id_instituicao": "INST_10", "id_teoria": "TEO_01", "resumo": "Destaca que todas as unidades da federação apresentaram evolução positiva na série recente do indicador nacional.", "url": "https://www12.senado.leg.br/radio/1/noticia/2026/08/06/brasil-melhora-indices-do-ideb-em-todas-as-fases-do-ensino"}, {"id_pub": "PUB_12", "tipo": "Notícia Oficial", "titulo": "Brasil tem recorde de estudantes na graduação", "autor_fonte": "Portal do MEC", "ano": 2026, "id_instituicao": "INST_02", "id_teoria": "TEO_04", "resumo": "Sintetiza os avanços do Censo da Educação Superior, incluindo recorde de 10,2 milhões de matrículas e maior permanência.", "url": "https://www.gov.br/mec/pt-br/assuntos/noticias/2026/novembro/brasil-tem-recorde-de-estudantes-na-graduacao"}]};
+
+// Mapas auxiliares para joins relacionais (3FN)
+const instMap = Object.fromEntries(DB.instituicoes.map(i => [i.id_instituicao, i]));
+const baseMap = Object.fromEntries(DB.bases_dados.map(b => [b.id_base, b]));
+const teoriaMap = Object.fromEntries(DB.teorias.map(t => [t.id_teoria, t]));
+
+// Navegação por abas
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// Renderizar Gráficos da Tab 1
+function renderCharts() {
+  const idebItems = DB.estatisticas.filter(e => e.id_base === 'BASE_02');
+  const idebContainer = document.getElementById('chart-ideb');
+  idebContainer.innerHTML = idebItems.map(item => `
+    <div class="chart-item">
+      <div class="chart-item-top">
+        <span>${item.etapa}</span>
+        <span style="color:#059669">${item.variacao}</span>
+      </div>
+      <div class="bar-group">
+        <div class="bar-row">
+          <span class="bar-year">${item.ano_anterior}</span>
+          <div class="bar-track"><div class="bar-fill old" style="width:${(item.valor_anterior/10)*100}%"></div></div>
+          <span class="bar-val">${item.valor_anterior.toFixed(1).replace('.', ',')} pts</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-year">${item.ano_recente}</span>
+          <div class="bar-track"><div class="bar-fill new" style="width:${(item.valor_recente/10)*100}%"></div></div>
+          <span class="bar-val">${item.valor_recente.toFixed(1).replace('.', ',')} pts</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  const acessoIds = ['EST_01', 'EST_02', 'EST_03', 'EST_08', 'EST_09'];
+  const acessoItems = DB.estatisticas.filter(e => acessoIds.includes(e.id_stat));
+  const acessoContainer = document.getElementById('chart-acesso');
+  acessoContainer.innerHTML = acessoItems.map(item => {
+    const maxVal = item.unidade === 'Anos' ? 15 : 100;
+    const isReduction = item.valor_recente < item.valor_anterior;
+    const fillClass = isReduction ? 'alert' : 'new';
+    return `
+      <div class="chart-item">
+        <div class="chart-item-top">
+          <span>${item.indicador}</span>
+          <span style="color:#059669">${item.variacao}</span>
+        </div>
+        <div class="bar-group">
+          <div class="bar-row">
+            <span class="bar-year">${item.ano_anterior}</span>
+            <div class="bar-track"><div class="bar-fill old" style="width:${(item.valor_anterior/maxVal)*100}%"></div></div>
+            <span class="bar-val">${item.valor_anterior.toFixed(1).replace('.', ',')} ${item.unidade}</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-year">${item.ano_recente}</span>
+            <div class="bar-track"><div class="bar-fill ${fillClass}" style="width:${(item.valor_recente/maxVal)*100}%"></div></div>
+            <span class="bar-val">${item.valor_recente.toFixed(1).replace('.', ',')} ${item.unidade}</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// Renderizar Tabela de Estatísticas (Tab 2)
+function initEstat() {
+  const dims = [...new Set(DB.estatisticas.map(e => e.dimensao))];
+  const sel = document.getElementById('filter-dim');
+  dims.forEach(d => {
+    const opt = document.createElement('option');
+    opt.value = d; opt.textContent = d;
+    sel.appendChild(opt);
+  });
+
+  function draw() {
+    const q = document.getElementById('search-estat').value.toLowerCase();
+    const d = sel.value;
+    const rows = DB.estatisticas.filter(e => {
+      const matchDim = !d || e.dimensao === d;
+      const matchQ = !q || e.indicador.toLowerCase().includes(q) || e.etapa.toLowerCase().includes(q);
+      return matchDim && matchQ;
+    });
+    document.getElementById('tbody-estat').innerHTML = rows.map(e => {
+      const base = baseMap[e.id_base];
+      const inst = instMap[base.id_instituicao];
+      return `
+        <tr>
+          <td><strong>${e.id_stat}</strong></td>
+          <td><span class="pill">${e.dimensao}</span></td>
+          <td><strong>${e.indicador}</strong><br><small style="color:#64748b">${e.etapa}</small></td>
+          <td>${e.valor_anterior.toString().replace('.', ',')} ${e.unidade} <small>(${e.ano_anterior})</small></td>
+          <td><strong>${e.valor_recente.toString().replace('.', ',')} ${e.unidade}</strong> <small>(${e.ano_recente})</small></td>
+          <td><strong style="color:#059669">${e.variacao}</strong></td>
+          <td><span class="pill green">${e.tendencia}</span></td>
+          <td><a class="ext-link" href="${base.url}" target="_blank" rel="noopener">${base.sigla} (${inst.nome}) ↗</a></td>
+        </tr>
+      `;
+    }).join('');
+  }
+  document.getElementById('search-estat').addEventListener('input', draw);
+  sel.addEventListener('change', draw);
+  draw();
+}
+
+// Renderizar Publicações (Tab 3)
+function initPub() {
+  const tipos = [...new Set(DB.publicacoes.map(p => p.tipo))];
+  const selTipo = document.getElementById('filter-pub-tipo');
+  tipos.forEach(t => {
+    const opt = document.createElement('option');
+    opt.value = t; opt.textContent = t;
+    selTipo.appendChild(opt);
+  });
+
+  const selTeo = document.getElementById('filter-pub-teoria');
+  DB.teorias.forEach(t => {
+    const opt = document.createElement('option');
+    opt.value = t.id_teoria; opt.textContent = `${t.id_teoria}: ${t.nome.slice(0, 48)}...`;
+    selTeo.appendChild(opt);
+  });
+
+  function draw() {
+    const q = document.getElementById('search-pub').value.toLowerCase();
+    const tp = selTipo.value;
+    const teo = selTeo.value;
+    const items = DB.publicacoes.filter(p => {
+      const matchTp = !tp || p.tipo === tp;
+      const matchTeo = !teo || p.id_teoria === teo;
+      const matchQ = !q || p.titulo.toLowerCase().includes(q) || p.resumo.toLowerCase().includes(q) || p.autor_fonte.toLowerCase().includes(q);
+      return matchTp && matchTeo && matchQ;
+    });
+    document.getElementById('grid-pub').innerHTML = items.map(p => {
+      const inst = instMap[p.id_instituicao];
+      const teoria = teoriaMap[p.id_teoria];
+      return `
+        <div class="item-card">
+          <div>
+            <div class="item-meta" style="margin-bottom:8px;">
+              <span class="pill">${p.tipo}</span>
+              <span class="pill purple">${p.ano}</span>
+              <span><strong>${inst.nome}</strong></span>
+            </div>
+            <h4>${p.titulo}</h4>
+            <p style="margin-top:8px;">${p.resumo}</p>
+          </div>
+          <div style="border-top:1px solid #e2e8f0; padding-top:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <small style="color:#64748b;">Teoria: <strong>${teoria.id_teoria}</strong></small>
+            <a class="ext-link" href="${p.url}" target="_blank" rel="noopener">Acessar fonte ↗</a>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+  document.getElementById('search-pub').addEventListener('input', draw);
+  selTipo.addEventListener('change', draw);
+  selTeo.addEventListener('change', draw);
+  draw();
+}
+
+// Renderizar Teorias (Tab 4)
+function renderTeorias() {
+  document.getElementById('grid-teorias').innerHTML = DB.teorias.map(t => {
+    const pubsVinculadas = DB.publicacoes.filter(p => p.id_teoria === t.id_teoria).length;
+    return `
+      <div class="item-card" style="border-left-color: var(--accent);">
+        <div>
+          <div class="item-meta" style="margin-bottom:8px;">
+            <span class="pill green">${t.id_teoria}</span>
+            <span>${t.area}</span>
+          </div>
+          <h4>${t.nome}</h4>
+          <p style="margin-top:6px;"><strong>Autores-chave:</strong> ${t.autores}</p>
+          <p style="margin-top:6px;"><strong>Mecanismo:</strong> ${t.mecanismo}</p>
+          <p style="margin-top:6px; background:#ecfdf5; padding:8px; border-radius:6px;"><strong>Evidência no Brasil:</strong> ${t.evidencia}</p>
+        </div>
+        <div class="item-meta" style="border-top:1px solid #e2e8f0; padding-top:8px;">
+          <span>Publicações vinculadas na base: <strong>${pubsVinculadas}</strong></span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// Renderizar Fontes (Tab 5)
+function renderFontes() {
+  document.getElementById('tbody-bases').innerHTML = DB.bases_dados.map(b => {
+    const inst = instMap[b.id_instituicao];
+    return `
+      <tr>
+        <td><strong>${b.sigla}</strong></td>
+        <td>${b.nome}<br><small style="color:#64748b">${b.cobertura}</small></td>
+        <td>${inst.nome}</td>
+        <td><span class="pill">${b.periodicidade}</span></td>
+        <td><a class="ext-link" href="${b.url}" target="_blank" rel="noopener">Abrir ↗</a></td>
+      </tr>
+    `;
+  }).join('');
+
+  document.getElementById('tbody-inst').innerHTML = DB.instituicoes.map(i => `
+    <tr>
+      <td><strong>${i.id_instituicao}</strong></td>
+      <td><strong>${i.nome}</strong><br><small style="color:#64748b">${i.nome_completo}</small></td>
+      <td><span class="pill purple">${i.tipo}</span></td>
+      <td><a class="ext-link" href="${i.url}" target="_blank" rel="noopener">Site ↗</a></td>
+    </tr>
+  `).join('');
+}
+
+renderCharts();
+initEstat();
+initPub();
+renderTeorias();
+renderFontes();
+</script>
+</body>
+</html>
